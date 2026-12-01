@@ -66,8 +66,8 @@ SRC_URI = " \
 	git://github.com/Kwiboo/u-boot-rockchip.git;protocol=https;branch=rk3xxx-2024.07 \
 	git://github.com/JeffyCN/mirrors.git;protocol=https;branch=rkbin;name=rkbin;destsuffix=rkbin \
 "
-# rauc-ab.cfg: hand-rolled RAUC symmetric A/B support (persistent env in
-# the new "data" ext4 partition + a CONFIG_BOOTCOMMAND override reading
+# rauc-ab.cfg: hand-rolled RAUC symmetric A/B support (raw redundant env
+# at 0x3F0000/0x3F8000 on the SD card + a CONFIG_BOOTCOMMAND override reading
 # BOOT_ORDER/BOOT_<bootname>_LEFT, matching RAUC's own "uboot" bootloader
 # backend) - see that file's own extensive comments for the full
 # reasoning and the open items (rauc_devnum, the env partition-index
@@ -109,4 +109,14 @@ do_deploy:append() {
 		install -m 0644 "${B}/u-boot.itb" "${DEPLOYDIR}/uboot.img-${PV}"
 		ln -sf "uboot.img-${PV}" "${DEPLOYDIR}/uboot.img"
 	fi
+
+	# Blank (all-zero, hence invalid-CRC) image covering BOTH redundant
+	# env copies: 0x3F0000..0x3FBFFF = 48K (primary 0x3F0000 + 0x4000,
+	# gap, redundant 0x3F8000 + 0x4000 - see rauc-ab.cfg). The RAUC A/B
+	# wks files rawcopy it to --offset 4032K so a freshly flashed card
+	# never inherits a previous image's BOOT_ORDER/BOOT_x_LEFT: U-Boot
+	# sees bad CRC on both copies, falls back to its default env, and the
+	# bootcommand self-seeds the counters with its first saveenv. Also
+	# makes wic fail loudly if anything is ever laid out over the env.
+	dd if=/dev/zero of="${DEPLOYDIR}/uboot-env-blank.img" bs=1024 count=48
 }

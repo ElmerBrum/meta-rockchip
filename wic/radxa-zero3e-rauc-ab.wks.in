@@ -51,6 +51,13 @@
 #   downloaded RAUC bundle (boot+rootfs image, worst case ~3GB) before
 #   install.
 #
+#   NOTE (2026-11-30): U-Boot no longer touches "data" at all - its env
+#   moved to a raw redundant area (see the uboot-env-blank line below
+#   and rauc-ab.cfg), because U-Boot's journal-unaware ext4 writes were
+#   corrupting this partition after power cuts. The metadata_csum/64bit
+#   opt-outs below are kept only so a card can still be booted by an
+#   older U-Boot during migration; the original reasoning follows.
+#
 #   "data" also needs --mkfs-extraopts disabling metadata_csum/64bit:
 #   confirmed on real hardware (2026-10-09) that this U-Boot's EXT4
 #   write support (CONFIG_ENV_IS_IN_EXT4, meta-rockchip's
@@ -161,6 +168,12 @@
 # 0~32K: GPT
 bootloader --ptable gpt --configfile=radxa-zero3e-rauc-ab-extlinux.conf
 part --source rawcopy --sourceparams="file=idblock.img" --align 32 --no-table
+# Raw redundant U-Boot env (rauc-ab.cfg: CONFIG_ENV_OFFSET=0x3F0000,
+# CONFIG_ENV_OFFSET_REDUND=0x3F8000, size 0x4000 each) - 4032K..4080K,
+# in the gap between idblock and the uboot partition at 8M. Blank
+# (invalid CRC) on every fresh flash; see u-boot-radxa-zero3e's
+# do_deploy for why. Keep in sync with fw_env.config.
+part --source rawcopy --sourceparams="file=uboot-env-blank.img" --offset 4032K --no-table
 part --source rawcopy --sourceparams="file=uboot.img" --part-name uboot --offset 8M
 part --source rawcopy --sourceparams="file=trust.img" --part-name trust --align 4
 part --source bootimg-partition --sourceparams="loader=u-boot" --part-name boot_a --label boot_a --fstype=vfat --align 4 --fixed-size 64M --active --use-uuid
