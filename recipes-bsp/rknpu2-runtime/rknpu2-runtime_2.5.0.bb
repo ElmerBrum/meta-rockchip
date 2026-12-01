@@ -5,12 +5,12 @@ HOMEPAGE = "https://github.com/airockchip/rknn-toolkit2"
 SECTION = "libs"
 
 LICENSE = "CLOSED"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=a2399e2538b7ebeac89b5b1cc648459a"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=de9639f691adad4a331d323b41a41dba"
 
 # Prebuilt vendor blob - no source, no build. Individual files fetched
 # directly (not the whole rknn-toolkit2 repo, which also bundles the
-# multi-GB Python toolkit/model zoo) pinned to tag v2.3.2's commit.
-RKNN_TOOLKIT2_COMMIT = "42aa1d426c0a9e0869b6374edba009f7208a1926"
+# multi-GB Python toolkit/model zoo) pinned to tag v2.5.0's commit.
+RKNN_TOOLKIT2_COMMIT = "2c723177a94fac65cbc036d722907ddbc91980cf"
 RKNN_TOOLKIT2_BASE = "https://raw.githubusercontent.com/airockchip/rknn-toolkit2/${RKNN_TOOLKIT2_COMMIT}"
 
 SRC_URI = " \
@@ -20,11 +20,11 @@ SRC_URI = " \
     ${RKNN_TOOLKIT2_BASE}/rknpu2/runtime/Linux/librknn_api/include/rknn_matmul_api.h;name=rknn_matmul_api_h \
     ${RKNN_TOOLKIT2_BASE}/LICENSE;name=license \
 "
-SRC_URI[librknnrt.sha256sum] = "d31fc19c85b85f6091b2bd0f6af9d962d5264a4e410bfb536402ec92bac738e8"
-SRC_URI[rknn_api_h.sha256sum] = "c48e11a6f41b451a5fd1e4ad774ea60252d3d94f78bee9b21ea3d21b21deba9a"
+SRC_URI[librknnrt.sha256sum] = "4b6cc575bedf8952b13db4b1190fa3b3d2ac213f00be774ff6ccd19d651970c0"
+SRC_URI[rknn_api_h.sha256sum] = "2d4160cd868efd7b83a72587e411c16d6972da5876e067bd73665cea778ce666"
 SRC_URI[rknn_custom_op_h.sha256sum] = "af5983da0ca244ca31dc3162aa683322b0285531196c7a770f29cd2e3b8ccaa6"
 SRC_URI[rknn_matmul_api_h.sha256sum] = "aaadd9a7118de30a06b222996b6731db77095d00f5931a7a98c83a67f14a4d42"
-SRC_URI[license.sha256sum] = "d846f57d942c7dfdca7b8b54f9e8bb39e1e226790dc4f5ee205d6fd678961720"
+SRC_URI[license.sha256sum] = "d005b4a9a787ac1023fc7d353d9f263047e892b4edb9207303915e4a29b93c8e"
 
 S = "${WORKDIR}"
 
