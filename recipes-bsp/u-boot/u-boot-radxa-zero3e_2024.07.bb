@@ -85,6 +85,35 @@ SRC_URI = " \
 SRC_URI:append = "${@bb.utils.contains('RADXA_ZERO3E_RAUC_AB', '1', ' file://rauc-ab.cfg', '', d)}"
 SRCREV_FORMAT = "default_rkbin"
 
+# Fail the build if the merged .config lost rauc-ab.cfg's raw MMC env.
+# merge_config.sh treats ANY line starting "# CONFIG_X " - comments
+# included - in a later fragment as a setting for X and deletes X's
+# earlier value. A downstream fragment's comment line did exactly that
+# in a 2026-12-04 build: ENV_IS_IN_MMC vanished, U-Boot fell back to
+# ENV_IS_NOWHERE, saveenv did nothing, BOOT_x_LEFT reset every boot and
+# RAUC (fw_env.config -> 0x3F0000) could neither read nor switch slots.
+# Nothing failed at build time; it was only found on hardware.
+RAUC_AB_REQUIRED_CONFIG = " \
+	CONFIG_ENV_IS_IN_MMC=y \
+	CONFIG_SYS_REDUNDAND_ENVIRONMENT=y \
+	CONFIG_ENV_SIZE=0x4000 \
+	CONFIG_ENV_OFFSET=0x3F0000 \
+	CONFIG_ENV_OFFSET_REDUND=0x3F8000 \
+	CONFIG_SYS_MMC_ENV_DEV=1 \
+"
+do_configure:append() {
+	if [ "${RADXA_ZERO3E_RAUC_AB}" = "1" ]; then
+		found=0
+		for cfg in $(find "${B}" -maxdepth 2 -name .config); do
+			found=1
+			for want in ${RAUC_AB_REQUIRED_CONFIG}; do
+				grep -qix "$want" "$cfg" || bbfatal "RAUC A/B: $want missing from $cfg after merging fragments - a later .cfg overrode rauc-ab.cfg (check for comment lines starting '# CONFIG_'). Got: $(grep -w "${want%%=*}" "$cfg" || echo 'not present')"
+			done
+		done
+		[ "$found" = 1 ] || bbfatal "RAUC A/B: no .config found under ${B} to verify"
+	fi
+}
+
 UBOOT_MACHINE = "radxa-zero-3-rk3566_defconfig"
 UBOOT_SUFFIX = "itb"
 UBOOT_ENTRYPOINT = "0x06000000"
